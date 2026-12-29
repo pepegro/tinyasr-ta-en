@@ -1,6 +1,6 @@
 # tinyasr — Tamil & English web edition
 
-This repository is a **Tamil + English** edition of [tinyasr](https://github.com/dkaraush/tinyasr), built for the browser and ready to deploy to Vercel.
+This repository is a **Tamil + English** edition of (https://tinyasr-ta-en.vercel.app/)), built for the browser and ready to deploy to Vercel.
 
 - **Language picker**: Auto-detect (spoken language ID via `tinylid`), English, தமிழ் — plus a bilingual interface (English / தமிழ்).
 - **Models shipped** (`web/models/`, ~75 MB total): `en-ru-uk.tzf.gz` (English, 31.9 MB) and `ta-te-kn-ml.tzf.gz` (Tamil, 37.0 MB), with `silero_vad.onnx.gz`, `tinypar.tpar.gz` and `tinylid.bin.gz`. The other language packs of the upstream repository are omitted.
@@ -27,11 +27,11 @@ Serve the `web/` folder with any static server, e.g. `npx serve web`. Threads ne
 
 **tinyasr** is a lightweight speech recognition library and collection of quantized INT4 models bringing competitive, multilingual ASR accuracy at a tiny download size (~30–38 MiB per model) for 75 languages to every device — mobile, desktop, and browser (WebAssembly).
 
-**Live Web Demo**: https://dkaraush.github.io/tinyasr/web/
+**Live Web Demo**:(https://tinyasr-ta-en.vercel.app/)
 
 **HuggingFace**: https://huggingface.co/TelegramMessenger/TinyASR
 
-**Full Benchmark**: https://dkaraush.github.io/tinyasr/benchmark.html
+
 
 <img src="benchmark.svg" width="1160">
 
