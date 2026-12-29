@@ -2,3 +2,5 @@ target/
 examples/
 Cargo.lock
 .vercel/
+.vercel
+.env*
