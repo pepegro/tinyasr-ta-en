@@ -61,7 +61,6 @@
         "Live microphone transcription",
         "Audio and video file transcription",
         "Drag and drop file upload",
-        "Fast and Accurate recognition modes",
         "Copy or download transcript as .txt",
         "Click a word to replay the audio from there",
         "Runs entirely on-device in the browser — no audio upload, no account"
@@ -127,14 +126,13 @@ h1 { display: inline-block; margin: 0; max-width: 100%; font-size: clamp(15px, 2
 main { max-width: 940px; margin: 0 auto; padding: 14px 16px 36px; }
 .card { background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: var(--sh); padding: 11px 13px; margin-bottom: 14px; }
 
-/* ---- compact language / quality bar ---- */
+/* ---- compact language bar ---- */
 .setup { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 7px 11px; }
 .opt { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 0 1 auto; }
 .label { display: inline-flex; align-items: center; gap: 5px; font: 700 10.5px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .ldot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink); display: inline-block; flex: none; }
-.d1 { background: var(--yellow); } .d2 { background: var(--blue); } .d3 { background: var(--green); }
+.d1 { background: var(--yellow); } .d3 { background: var(--green); }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 3px; background: var(--paper2); border: 2px solid var(--ink); border-radius: 11px; padding: 3px; max-width: 100%; }
-.hint { display: none; }
 
 /* ---- buttons ---- */
 button, label.file {
@@ -269,14 +267,6 @@ footer a.xlink:hover { background: var(--ink); color: var(--yellow); transform: 
         <button type="button" role="radio" data-mode="ta" aria-checked="false"><span class="chip c-ta">த</span>தமிழ்</button>
       </div>
     </div>
-    <div class="opt">
-      <span class="label"><span class="ldot d2" aria-hidden="true"></span><span data-i18n="quality">Quality</span></span>
-      <div class="seg" id="qseg" role="radiogroup" aria-label="Recognition quality">
-        <button type="button" role="radio" data-q="1" aria-checked="true"><span data-i18n="fast">Fast</span></button>
-        <button type="button" role="radio" data-q="4" aria-checked="false"><span data-i18n="accurate">Accurate</span></button>
-      </div>
-      <span class="hint" data-i18n="qualityHint">Fast = instant live text · Accurate = full second-pass search (slightly slower)</span>
-    </div>
   </section>
 
   <section class="card actions" id="actioncard">
@@ -303,7 +293,7 @@ footer a.xlink:hover { background: var(--ink); color: var(--yellow); transform: 
 
   <section class="about" aria-labelledby="abouttitle">
     <h2 id="abouttitle" data-i18n="aboutTitle">Free Tamil &amp; English speech-to-text AI model — private, on your device</h2>
-    <p data-i18n="about">tinyasr is a free speech-to-text AI model for Tamil and English that runs entirely in your browser. Dictate live with your microphone or transcribe audio and video files — with automatic language detection, fast and accurate modes, click-to-replay words, and copy or .txt download. No sign-up, no uploads: your audio never leaves your device.</p>
+    <p data-i18n="about">tinyasr is a free speech-to-text AI model for Tamil and English that runs entirely in your browser. Dictate live with your microphone or transcribe audio and video files — with automatic language detection, click-to-replay words, and copy or .txt download. No sign-up, no uploads: your audio never leaves your device.</p>
   </section>
 
   <footer>
@@ -375,7 +365,7 @@ async function instantiate(m, name) {
 // session logic (streaming pass, re-decodes, Silero VAD, end of turn) is in the library; this only moves bytes and JSON.
 let x = null;
 const models = {};  // file -> tinyasr_models pointer
-let BEAM = 1;  // beam width of the full-context pass (0: the library's default, 4; 1: greedy): greedy, beam 4 is ~20% slower in wasm — the page's Quality switch sets it
+const BEAM = 1;  // beam width of the full-context pass (0: the library's default, 4; 1: greedy): greedy, beam 4 is ~20% slower in wasm
 let S = 0, M = 0;
 function put(b) { const p = x.tinyasr_alloc(b.length); mem().set(b, p); return [p, b.length]; }
 function cstr(s) { return put(new TextEncoder().encode(s + "\0")); }
@@ -433,13 +423,11 @@ onmessage = async ev => {
       postMessage({ type: "loaded", file: m.file, ms: performance.now() - t });
     } else if (m.type === "start") {
       stop();
-      if (m.beam) BEAM = m.beam;
       M = models[m.file];
       S = newSession(m.lang);
     } else if (m.type === "replay") {
       // auto-detect switched the language: the old session is dropped (no events), a new one hears the recording so far
       if (S) { x.tinyasr_session_free(S); S = 0; }
-      if (m.beam) BEAM = m.beam;
       M = models[m.file];
       S = newSession(m.lang);
       const ev = [];
@@ -452,7 +440,6 @@ onmessage = async ev => {
       stop(); postMessage({ type: "stopped" });
     } else if (m.type === "file") {
       stop();
-      if (m.beam) BEAM = m.beam;
       const t = performance.now();
       const totalSec = m.x.length / 16000;
       const f = create((l, err, n) => x.tinyasr_file_new(models[m.file], l, BEAM, err, n), m.lang);
@@ -536,11 +523,10 @@ const STR = {
     title: "Tamil · English Speech to Text AI Model",
     titleTag: "tinyasr — Tamil & English Speech to Text AI Model (Free, On-Device)",
     aboutTitle: "Free Tamil & English speech-to-text AI model — private, on your device",
-    about: "tinyasr is a free speech-to-text AI model for Tamil and English that runs entirely in your browser. Dictate live with your microphone or transcribe audio and video files — with automatic language detection, fast and accurate modes, click-to-replay words, and copy or .txt download. No sign-up, no uploads: your audio never leaves your device.",
+    about: "tinyasr is a free speech-to-text AI model for Tamil and English that runs entirely in your browser. Dictate live with your microphone or transcribe audio and video files — with automatic language detection, click-to-replay words, and copy or .txt download. No sign-up, no uploads: your audio never leaves your device.",
     subtitle: "Runs entirely in your browser — no audio leaves your device.",
-    language: "Language", quality: "Quality",
-    auto: "Auto detect", fast: "Fast", accurate: "Accurate",
-    qualityHint: "Fast = instant live text · Accurate = full second-pass search (slightly slower)",
+    language: "Language",
+    auto: "Auto detect",
     local: "On-device", outTitle: "Transcript",
     record: "Record", stop: "Stop", file: "Transcribe a file…", save: "Save audio",
     copy: "Copy", copied: "Copied ✓", download: "Download .txt", clear: "Clear",
@@ -571,11 +557,10 @@ const STR = {
     title: "தமிழ் · ஆங்கிலம் பேச்சு எழுத்து AI மாதிரி",
     titleTag: "tinyasr — தமிழ் · ஆங்கிலம் பேச்சு எழுத்து AI மாதிரி (இலவசம், சாதனத்திலேயே)",
     aboutTitle: "இலவச தமிழ் & ஆங்கில பேச்சு-எழுத்து AI மாதிரி — தனிப்பட்டது, உங்கள் சாதனத்திலேயே",
-    about: "tinyasr என்பது தமிழ் மற்றும் ஆங்கிலத்திற்கான இலவச பேச்சு-எழுத்து AI மாதிரி; முழுவதும் உங்கள் உலாவியில் இயங்குகிறது. ஒலிவாங்கியில் நேரலையாகப் பேசவும் அல்லது ஒலி/காணொளிக் கோப்புகளை எழுத்தாக்கவும் — தானியங்கி மொழி கண்டறிதல், விரைவு மற்றும் துல்லியம் முறைகள், சொல்லை அழுத்திக் கேட்கலாம், நகலெடுக்கவும் .txt பதிவிறக்கவும். பதிவு தேவையில்லை, பதிவேற்றம் இல்லை: உங்கள் ஒலி சாதனத்தை விட்டு வெளியேறாது.",
+    about: "tinyasr என்பது தமிழ் மற்றும் ஆங்கிலத்திற்கான இலவச பேச்சு-எழுத்து AI மாதிரி; முழுவதும் உங்கள் உலாவியில் இயங்குகிறது. ஒலிவாங்கியில் நேரலையாகப் பேசவும் அல்லது ஒலி/காணொளிக் கோப்புகளை எழுத்தாக்கவும் — தானியங்கி மொழி கண்டறிதல், சொல்லை அழுத்திக் கேட்கலாம், நகலெடுக்கவும் .txt பதிவிறக்கவும். பதிவு தேவையில்லை, பதிவேற்றம் இல்லை: உங்கள் ஒலி சாதனத்தை விட்டு வெளியேறாது.",
     subtitle: "முழுவதும் உங்கள் உலாவியில் இயங்குகிறது — ஒலி எதுவும் சாதனத்தை விட்டு வெளியேறாது.",
-    language: "மொழி", quality: "தரம்",
-    auto: "தானாகக் கண்டறி", fast: "விரைவு", accurate: "துல்லியம்",
-    qualityHint: "விரைவு = உடனடி நேரடி எழுத்து · துல்லியம் = முழு இரண்டாம் கட்டத் தேடல் (சற்று மெதிவு)",
+    language: "மொழி",
+    auto: "தானாகக் கண்டறி",
     local: "சாதனத்திலேயே", outTitle: "எழுத்து",
     record: "பதிவு செய்", stop: "நிறுத்து", file: "கோப்பை எழுத்தாக்கு…", save: "ஒலியைச் சேமி",
     copy: "நகலெடு", copied: "நகலெடுக்கப்பட்டது ✓", download: ".txt பதிவிறக்கம்", clear: "அழி",
@@ -676,16 +661,15 @@ let worker, recording = null, recAudio = [], fileMode = false, ready = false;
 let paras = [[]], frozen = [], openW = [], tail = [];  // frozen words, per recording (paragraph)
 const loaded = {}, loading = {};
 let threadsN = 0, busyFlag = false;
-// recognition language mode: auto (tinylid) or a fixed language ("en" / "ta"), and beam width (1: greedy fast, 4: accurate)
-let mode = "auto", beam = 1;
+// recognition language mode: auto (tinylid) or a fixed language ("en" / "ta")
+let mode = "auto";
 try {
   const sm = localStorage.getItem("tinyasr.mode"); if (sm === "auto" || sm === "en" || sm === "ta") mode = sm;
-  const sb = +localStorage.getItem("tinyasr.beam"); if (sb === 4 || sb === 1) beam = sb;
 } catch {}
 const auto = () => mode === "auto";
 const theLang = () => auto() ? lastLang() : mode;
 
-// ---- language / quality pickers and interface language ----
+// ---- language picker and interface language ----
 function setMode(m, save = true) {
   mode = m === "en" || m === "ta" ? m : "auto";
   document.querySelectorAll("#langseg button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.mode === mode)));
@@ -693,18 +677,9 @@ function setMode(m, save = true) {
   if (mode !== "auto") $("lid").hidden = true;
   if (save && ready) preload();
 }
-function setBeam(v) {
-  beam = v === 4 ? 4 : 1;
-  document.querySelectorAll("#qseg button").forEach(b => b.setAttribute("aria-checked", String(+b.dataset.q === beam)));
-  try { localStorage.setItem("tinyasr.beam", String(beam)); } catch {}
-}
 $("langseg").addEventListener("click", ev => {
   const b = ev.target.closest("button[data-mode]");
   if (b && !b.disabled) setMode(b.dataset.mode);
-});
-$("qseg").addEventListener("click", ev => {
-  const b = ev.target.closest("button[data-q]");
-  if (b && !b.disabled) setBeam(+b.dataset.q);
 });
 const readyText = () => esc(t("ready")) + (threadsN > 1 ? esc(t("threads", { n: threadsN })) : "") + esc(t("readyHint"));
 function applyUiLang() {
@@ -712,7 +687,6 @@ function applyUiLang() {
   document.title = t("titleTag");
   document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
   document.querySelectorAll("[data-uilang]").forEach(b => b.classList.toggle("on", b.dataset.uilang === uilang));
-  const qh = document.querySelector(".hint"); if (qh) qh.title = t("qualityHint");
   $("miclabel").textContent = t(recording ? "stop" : "record");
   $("copy").textContent = t("copy");
   if (!paras.some(p => p.length) && !openW.length && !tail.length) show();
@@ -739,7 +713,7 @@ function engineWorker(id) {
   return w;
 }
 async function boot() {
-  setMode(mode, false); setBeam(beam); applyUiLang();
+  setMode(mode, false); applyUiLang();
   lidBoot().catch(err => console.warn("tinylid:", err));
   const [wasm, vad, para, mt] = await Promise.all([
     pick("tinyasr"),
@@ -873,7 +847,7 @@ function busy(b) {
   busyFlag = b;
   ["mic", "file", "clear"].forEach(id => $(id).disabled = b);
   $("filebtn").classList.toggle("disabled", b);
-  document.querySelectorAll("#langseg button, #qseg button").forEach(x => x.disabled = b);
+  document.querySelectorAll("#langseg button").forEach(x => x.disabled = b);
 }
 function setMicUi(on) {
   $("mic").classList.toggle("on", on);
@@ -989,7 +963,7 @@ $("mic").onclick = async () => {
       if (auto()) autoStep(rec);
     };
     const { stream, ctx } = await openMic(true, onChunk);
-    worker.postMessage({ type: "start", file: MODELS[mi].file, lang: code(MODELS[mi].file, startLang), beam });
+    worker.postMessage({ type: "start", file: MODELS[mi].file, lang: code(MODELS[mi].file, startLang) });
     recording = { stream, ctx, rec };
     $("mic").disabled = false; setMicUi(true);
     status(esc(auto() ? t("listeningAuto", { lang: lname(startLang) }) : t("listeningFixed", { lang: lname(startLang) })));
@@ -1050,7 +1024,7 @@ async function switchTo(rec, r, sure = true) {
   if ((recording && recording.rec !== rec) || fileMode || rec.cleared || (rec.done && paras[paras.length - 1] !== rec.para)) return;  // something newer started meanwhile
   rec.lang = r.lang; rec.file = MODELS[mi].file;
   const live = recording?.rec === rec;
-  worker.postMessage({ type: "replay", file: rec.file, lang: code(rec.file, r.lang), beam, chunks: recAudio.map(c => c.slice()), finish: !live });
+  worker.postMessage({ type: "replay", file: rec.file, lang: code(rec.file, r.lang), chunks: recAudio.map(c => c.slice()), finish: !live });
   const p = Math.round(100 * r.p);
   status(esc(live ? t("switchLive", { lang: lname(r.lang), p }) : t(sure ? "doneSure" : "doneGuess", { lang: lname(r.lang), p })));
 }
@@ -1151,7 +1125,7 @@ async function transcribeFile(f) {
     try { await getModel(mi); } catch { busy(false); return; }
     const file = MODELS[mi].file;
     status(esc(t("transcribing")));
-    worker.postMessage({ type: "file", file, x, lang: code(file, L), beam }, [x.buffer]);
+    worker.postMessage({ type: "file", file, x, lang: code(file, L) }, [x.buffer]);
   } catch (err) { busy(false); status(esc(t("couldNotDecode", { err: err.message }))); }
 }
 $("file").onchange = () => $("file").files[0] && transcribeFile($("file").files[0]);

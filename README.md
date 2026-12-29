@@ -4,7 +4,7 @@ This repository is a **Tamil + English** edition of [tinyasr](https://github.com
 
 - **Language picker**: Auto-detect (spoken language ID via `tinylid`), English, தமிழ் — plus a bilingual interface (English / தமிழ்).
 - **Models shipped** (`web/models/`, ~75 MB total): `en-ru-uk.tzf.gz` (English, 31.9 MB) and `ta-te-kn-ml.tzf.gz` (Tamil, 37.0 MB), with `silero_vad.onnx.gz`, `tinypar.tpar.gz` and `tinylid.bin.gz`. The other language packs of the upstream repository are omitted.
-- **UI features**: live streaming transcript, file + drag-and-drop transcription, Quality switch (Fast = greedy `beam=1`, Accurate = full second-pass `beam=4`), copy / download `.txt`, click-a-word playback, background model preload and caching.
+- **UI features**: live streaming transcript, file + drag-and-drop transcription, copy / download `.txt`, click-a-word playback, background model preload and caching. Decoding uses the same greedy search (`beam=1`) as the upstream demo, which is the most reliable setting for live Tamil on slower devices.
 - **Speed**: multithreaded WebAssembly (up to 4 threads via the COOP/COEP headers in `vercel.json`), relaxed-SIMD kernels where the browser supports them, immutable cache headers for models and WASM on Vercel.
 
 ### Deploy to Vercel
