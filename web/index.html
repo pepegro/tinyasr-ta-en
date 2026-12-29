@@ -4,112 +4,195 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Free on-device speech to text for Tamil and English. Runs entirely in your browser — no audio leaves your device.">
-<meta name="theme-color" content="#0f766e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E0%AE%A4%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffd23f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='13' fill='%23ffd23f' stroke='%23111' stroke-width='5'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23111' font-family='sans-serif' font-weight='700'%3E%E0%AE%A4%3C/text%3E%3C/svg%3E">
 <title>Tamil · English Speech to Text — on-device</title>
 <style>
 :root {
-  --bg: #f4f5f7; --surface: #ffffff; --surface2: #f8fafc; --text: #111827; --muted: #6b7280; --faint: #9ca3af;
-  --line: #e5e7eb; --accent: #0f766e; --accent2: #0d9488; --accent-soft: #ccfbf1; --accent-text: #0f766e;
-  --live: #dc2626; --hl: #fef08a; --radius: 14px; --shadow: 0 1px 2px rgba(16,24,40,.05), 0 4px 12px rgba(16,24,40,.05);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b1220; --surface: #111a2c; --surface2: #0f1727; --text: #e5e7eb; --muted: #9ca3af; --faint: #6b7280;
-    --line: #243044; --accent: #2dd4bf; --accent2: #14b8a6; --accent-soft: #12323a; --accent-text: #5eead4;
-    --live: #f87171; --hl: #574a12; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.35);
-  }
+  --paper: #f4efe1; --paper2: #e9e2cf; --card: #fffdf6;
+  --ink: #111111; --muted: #5c5647; --faint: #8b8574;
+  --yellow: #ffd23f; --yellow-soft: #fff3c4;
+  --green: #7be495; --blue: #8ecbff; --pink: #ffb8c6; --purple: #d5c2ff; --orange: #ffb86b;
+  --live: #e5484d; --hl: #ffe066;
+  --sh: 4px 4px 0 var(--ink); --sh2: 2px 2px 0 var(--ink);
+  --radius: 12px;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, "Liberation Mono", monospace;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Tamil", "Latha", "Nirmala UI", sans-serif; }
-main { max-width: 880px; margin: 0 auto; padding: 22px 16px 48px; }
-.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-.brand { display: flex; gap: 12px; align-items: center; }
-.logo { width: 44px; height: 44px; flex: none; border-radius: 12px; background: linear-gradient(135deg, var(--accent), #2563eb); color: #fff; display: grid; place-items: center; font-size: 22px; font-weight: 700; box-shadow: var(--shadow); }
-h1 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: -.01em; }
-.sub { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
-.ui-lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding: 2px; flex: none; }
-.ui-lang button { border: 0; background: transparent; padding: 5px 12px; border-radius: 999px; font: inherit; font-size: 13px; color: var(--muted); cursor: pointer; }
-.ui-lang button.on { background: var(--accent); color: #fff; font-weight: 600; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.row + .row { margin-top: 14px; }
-.label { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; width: 100%; }
-.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
-.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: background .15s, color .15s; }
-.seg button[aria-checked="true"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(16,24,40,.12); outline: 1px solid var(--line); }
-@media (prefers-color-scheme: dark) { .seg button[aria-checked="true"] { background: var(--accent-soft); color: var(--accent-text); outline-color: transparent; } }
-.seg button:disabled { opacity: .5; cursor: default; }
-.chip { display: inline-grid; place-items: center; min-width: 26px; height: 20px; padding: 0 5px; border-radius: 6px; font-size: 11px; font-weight: 700; background: var(--line); color: var(--text); }
-.seg button[aria-checked="true"] .chip { background: var(--accent); color: #fff; }
-.hint { color: var(--faint); font-size: 12px; }
-.actions .row { gap: 10px; }
-button, label.file { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; cursor: pointer; transition: background .15s, border-color .15s, opacity .15s; }
-button:hover:not(:disabled), label.file:hover { border-color: var(--faint); }
-button:disabled { opacity: .5; cursor: default; }
-label.file { display: inline-flex; align-items: center; gap: 7px; }
-label.file.disabled { opacity: .5; pointer-events: none; }
-label.file input { display: none; }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-button.primary:hover:not(:disabled) { background: var(--accent2); border-color: var(--accent2); }
-#mic { font-size: 16px; padding: 11px 20px; border-radius: 12px; }
-#mic.on { background: var(--live); border-color: var(--live); animation: pulse 1.4s ease-out infinite; }
-@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,.45); } 70% { box-shadow: 0 0 0 12px rgba(220,38,38,0); } 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); } }
-#dl { background: var(--surface2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin: 12px 0 0; font-size: 13px; color: var(--muted); }
-#status { color: var(--muted); font-size: 13px; min-height: 20px; margin: 12px 0 4px; }
-#lid { color: var(--faint); font-size: 12px; margin: 0 0 6px; font-variant-numeric: tabular-nums; }
-#player { width: 100%; margin: 8px 0; display: none; max-height: 360px; border-radius: 10px; }
-progress { width: 140px; height: 8px; vertical-align: middle; accent-color: var(--accent); }
-#out { unicode-bidi: plaintext; text-align: start; background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-height: 200px; max-height: 56vh; overflow-y: auto; font-size: 18px; line-height: 1.7; white-space: pre-wrap; }
-.tail { color: var(--muted); }
-.w.click { cursor: pointer; border-radius: 3px; }
-.w.click:hover { background: var(--accent-soft); }
-.w.now { background: var(--hl); }
-.empty { color: var(--faint); font-size: 15px; }
-.outbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.outbar button { padding: 7px 12px; font-size: 13px; }
-.drop { text-align: center; color: var(--faint); font-size: 12px; margin-top: 12px; }
-body.dragging .card.actions { outline: 2px dashed var(--accent); outline-offset: 2px; }
-footer { color: var(--faint); font-size: 12px; text-align: center; margin-top: 16px; }
-footer a { color: var(--accent-text); }
-@media (max-width: 520px) {
-  .top { flex-direction: column; }
-  #mic { flex: 1; }
-  .seg button { padding: 8px 11px; }
+body {
+  margin: 0; min-height: 100vh; overflow-x: hidden;
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(135deg, rgba(17,17,17,.045) 0 1.5px, transparent 1.5px 13px);
+  color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Tamil", "Latha", "Nirmala UI", sans-serif;
 }
+button { -webkit-tap-highlight-color: transparent; }
+
+/* ---- top bar ---- */
+.topbar { background: #fbf8ee; border-bottom: 2px solid var(--ink); }
+.top { max-width: 940px; margin: 0 auto; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo { width: 42px; height: 42px; flex: none; border-radius: 11px; background: var(--yellow); border: 2px solid var(--ink); box-shadow: var(--sh2); display: grid; place-items: center; font-size: 22px; font-weight: 800; line-height: 1; }
+.brandtext { min-width: 0; }
+.kicker { font: 700 10px/1.3 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.kicker::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #34d399; border: 1.5px solid var(--ink); flex: none; }
+h1 { display: inline-block; margin: 0; max-width: 100%; font-size: clamp(15px, 2.5vw, 21px); font-weight: 800; line-height: 1.25; letter-spacing: -.01em; background: var(--yellow); border: 2px solid var(--ink); border-radius: 8px; padding: 2px 9px 3px; box-shadow: var(--sh2); }
+.sub { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.topctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chip-local { display: inline-flex; align-items: center; gap: 6px; background: var(--green); border: 2px solid var(--ink); border-radius: 999px; padding: 4px 10px; font: 700 10.5px/1.2 var(--mono); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.chip-local .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); display: inline-block; flex: none; }
+.ui-lang { display: inline-flex; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); padding: 3px; box-shadow: var(--sh2); gap: 2px; }
+.ui-lang button { border: 0; box-shadow: none; background: transparent; padding: 4px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--muted); line-height: 1.3; }
+.ui-lang button:hover:not(:disabled) { background: var(--yellow-soft); color: var(--ink); transform: none; box-shadow: none; }
+.ui-lang button.on, .ui-lang button.on:hover:not(:disabled) { background: var(--ink); color: var(--yellow); }
+
+/* ---- layout & cards ---- */
+main { max-width: 940px; margin: 0 auto; padding: 14px 16px 36px; }
+.card { background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: var(--sh); padding: 11px 13px; margin-bottom: 14px; }
+
+/* ---- compact language / quality bar ---- */
+.setup { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 7px 11px; }
+.opt { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 0 1 auto; }
+.label { display: inline-flex; align-items: center; gap: 5px; font: 700 10.5px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.ldot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink); display: inline-block; flex: none; }
+.d1 { background: var(--yellow); } .d2 { background: var(--blue); } .d3 { background: var(--green); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 3px; background: var(--paper2); border: 2px solid var(--ink); border-radius: 11px; padding: 3px; max-width: 100%; }
+.hint { display: none; }
+
+/* ---- buttons ---- */
+button, label.file {
+  font: inherit; font-weight: 600; font-size: 14px; color: var(--ink); background: var(--card);
+  border: 2px solid var(--ink); border-radius: 10px; padding: 7px 13px; cursor: pointer;
+  box-shadow: var(--sh2); line-height: 1.35;
+  transition: transform .08s ease, box-shadow .08s ease, background .15s ease, opacity .15s ease;
+}
+button:hover:not(:disabled), label.file:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); background: #fff7d6; }
+button:active:not(:disabled), label.file:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+button:disabled, label.file.disabled { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+button:focus-visible, label.file:focus-within { outline: 3px solid #2563eb; outline-offset: 2px; }
+.seg button { border: 0; background: transparent; box-shadow: none; padding: 5px 10px; font-size: 13px; font-weight: 600; border-radius: 8px; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; line-height: 1.25; }
+.seg button:hover:not(:disabled) { background: var(--yellow-soft); transform: none; box-shadow: none; }
+.seg button[aria-checked="true"], .seg button[aria-checked="true"]:hover:not(:disabled) { background: var(--ink); color: var(--yellow); }
+.seg button:disabled { opacity: .45; }
+.chip { display: inline-grid; place-items: center; min-width: 24px; height: 19px; padding: 0 5px; border-radius: 6px; font: 800 10px/1 var(--mono); border: 1.5px solid var(--ink); color: var(--ink); background: #fff; flex: none; }
+.c-auto { background: var(--green); } .c-en { background: var(--blue); } .c-ta { background: var(--orange); }
+
+/* ---- action card ---- */
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+#mic { background: var(--yellow); font-size: 16px; font-weight: 800; padding: 8px 18px; border-radius: 11px; }
+#mic:hover:not(:disabled) { background: #ffdf72; }
+#mic.on, #mic.on:hover:not(:disabled) { background: var(--live); color: #fff; animation: pulse 1.4s ease-out infinite; }
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(229,72,77,.5), 2px 2px 0 var(--ink); }
+  70% { box-shadow: 0 0 0 12px rgba(229,72,77,0), 2px 2px 0 var(--ink); }
+  100% { box-shadow: 0 0 0 0 rgba(229,72,77,0), 2px 2px 0 var(--ink); }
+}
+label.file { display: inline-flex; align-items: center; gap: 7px; }
+label.file.disabled { pointer-events: none; opacity: .45; box-shadow: none; }
+label.file input { display: none; }
+#save { background: var(--purple); }
+#save:hover:not(:disabled) { background: #e4d7ff; }
+#dl { background: var(--yellow-soft); border: 2px solid var(--ink); border-radius: 10px; padding: 8px 10px; margin-top: 10px; font-size: 12.5px; color: var(--ink); overflow-wrap: anywhere; }
+#dl progress, #status progress { width: 130px; height: 9px; vertical-align: middle; accent-color: var(--ink); }
+#status { color: var(--muted); font-size: 12.5px; line-height: 1.5; min-height: 18px; margin: 9px 0 2px; overflow-wrap: anywhere; }
+#lid { color: var(--muted); font: 600 11px/1.45 var(--mono); margin: 2px 0 6px; overflow-wrap: anywhere; }
+#player { width: 100%; margin: 8px 0; display: none; max-height: 360px; border-radius: 10px; }
+
+/* ---- transcript ---- */
+.outhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px 10px; margin-top: 10px; }
+.outtitle { display: inline-flex; align-items: center; gap: 6px; font: 700 10.5px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.outbar { display: flex; flex-wrap: wrap; gap: 7px; }
+.outbar button { padding: 5px 11px; font-size: 12.5px; font-weight: 700; border-radius: 8px; box-shadow: 1.5px 1.5px 0 var(--ink); }
+#copy { background: var(--blue); }
+#copy:hover:not(:disabled) { background: #a8d9ff; }
+#download { background: var(--green); }
+#download:hover:not(:disabled) { background: #98ecac; }
+#clear { background: var(--pink); }
+#clear:hover:not(:disabled) { background: #ffc9d4; }
+#out { unicode-bidi: plaintext; text-align: start; background: #fffef9; border: 2px solid var(--ink); border-radius: 10px; padding: 12px 14px; margin-top: 8px; min-height: 170px; max-height: 52vh; overflow-y: auto; font-size: 17px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: break-word; }
+.tail { color: var(--muted); }
+.w.click { cursor: pointer; border-radius: 4px; }
+.w.click:hover { background: var(--yellow-soft); box-shadow: 0 0 0 1px var(--yellow-soft); }
+.w.now { background: var(--hl); box-shadow: 0 0 0 1px var(--hl); }
+.empty { color: var(--faint); font-size: 14px; }
+.drop { text-align: center; color: var(--muted); font-size: 12px; margin-top: 10px; padding: 8px 10px; border: 2px dashed rgba(17,17,17,.35); border-radius: 10px; background: rgba(255,210,63,.18); transition: background .15s, border-color .15s; }
+body.dragging .card.actions { background: #fff7d6; box-shadow: 6px 6px 0 var(--ink); outline: 3px dashed var(--ink); outline-offset: 3px; }
+body.dragging .drop { background: var(--yellow); border-color: var(--ink); color: var(--ink); font-weight: 700; }
+footer { color: var(--muted); font: 600 11px/1.7 var(--mono); letter-spacing: .03em; text-align: center; margin-top: 16px; padding: 0 4px; }
+footer a { color: var(--ink); font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; background: var(--yellow); padding: 0 3px; border-radius: 3px; }
+footer a:hover { background: var(--ink); color: var(--yellow); }
+
+/* ---- responsive ---- */
+@media (max-width: 700px) {
+  .top { padding: 10px 12px; }
+  main { padding: 12px 12px 30px; }
+  .card { padding: 10px 11px; box-shadow: 3px 3px 0 var(--ink); margin-bottom: 12px; }
+  .setup { gap: 7px 14px; padding: 7px 9px; }
+  #out { font-size: 16px; min-height: 150px; max-height: 48vh; }
+}
+@media (max-width: 560px) {
+  .opt { flex: 1 1 100%; gap: 6px; }
+  .seg { flex: 1 1 auto; }
+  .seg button { padding: 5px 8px; }
+  .topctl { width: 100%; justify-content: space-between; }
+  .row { gap: 8px; }
+  #mic { flex: 1 1 auto; padding: 8px 14px; }
+  label.file { flex: 1 1 auto; justify-content: center; padding: 8px 10px; white-space: nowrap; }
+  #mic, label.file { min-height: 42px; }
+  .outbar { width: 100%; }
+  .outbar button { flex: 1 1 auto; text-align: center; }
+}
+@media (max-width: 400px) {
+  h1 { font-size: 14.5px; padding: 2px 7px 3px; }
+  .logo { width: 36px; height: 36px; font-size: 19px; border-radius: 9px; }
+  .sub { font-size: 11.5px; }
+  .seg button { font-size: 12.5px; padding: 6px 7px; gap: 5px; }
+  .chip { min-width: 21px; height: 18px; padding: 0 4px; font-size: 9.5px; }
+  .label { font-size: 10px; }
+  button, label.file { font-size: 13.5px; }
+  #mic { font-size: 15px; padding: 8px 14px; }
+  #out { font-size: 15.5px; padding: 10px 11px; min-height: 140px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<main>
-  <header class="top">
+<header class="topbar">
+  <div class="top">
     <div class="brand">
       <div class="logo" aria-hidden="true">த</div>
-      <div>
+      <div class="brandtext">
+        <div class="kicker">tinyasr · wasm</div>
         <h1 data-i18n="title">Tamil · English Speech to Text</h1>
         <p class="sub" data-i18n="subtitle">Runs entirely in your browser — no audio leaves your device.</p>
       </div>
     </div>
-    <div class="ui-lang" role="group" aria-label="Interface language">
-      <button type="button" data-uilang="en">English</button>
-      <button type="button" data-uilang="ta">தமிழ்</button>
-    </div>
-  </header>
-
-  <section class="card">
-    <div class="row">
-      <span class="label" data-i18n="language">Language</span>
-      <div class="seg" id="langseg" role="radiogroup" aria-label="Recognition language">
-        <button type="button" role="radio" data-mode="auto" aria-checked="true"><span class="chip">A</span><span data-i18n="auto">Auto detect</span></button>
-        <button type="button" role="radio" data-mode="en" aria-checked="false"><span class="chip">EN</span>English</button>
-        <button type="button" role="radio" data-mode="ta" aria-checked="false"><span class="chip">த</span>தமிழ்</button>
+    <div class="topctl">
+      <span class="chip-local"><span class="dot" aria-hidden="true"></span><span data-i18n="local">On-device</span></span>
+      <div class="ui-lang" role="group" aria-label="Interface language">
+        <button type="button" data-uilang="en">English</button>
+        <button type="button" data-uilang="ta">தமிழ்</button>
       </div>
     </div>
-    <div class="row">
-      <span class="label" data-i18n="quality">Quality</span>
+  </div>
+</header>
+
+<main>
+  <section class="card setup" aria-label="Recognition options">
+    <div class="opt">
+      <span class="label"><span class="ldot d1" aria-hidden="true"></span><span data-i18n="language">Language</span></span>
+      <div class="seg" id="langseg" role="radiogroup" aria-label="Recognition language">
+        <button type="button" role="radio" data-mode="auto" aria-checked="true"><span class="chip c-auto">A</span><span data-i18n="auto">Auto detect</span></button>
+        <button type="button" role="radio" data-mode="en" aria-checked="false"><span class="chip c-en">EN</span>English</button>
+        <button type="button" role="radio" data-mode="ta" aria-checked="false"><span class="chip c-ta">த</span>தமிழ்</button>
+      </div>
+    </div>
+    <div class="opt">
+      <span class="label"><span class="ldot d2" aria-hidden="true"></span><span data-i18n="quality">Quality</span></span>
       <div class="seg" id="qseg" role="radiogroup" aria-label="Recognition quality">
-        <button type="button" role="radio" data-q="1" aria-checked="true" data-i18n="fast">Fast</button>
-        <button type="button" role="radio" data-q="4" aria-checked="false" data-i18n="accurate">Accurate</button>
+        <button type="button" role="radio" data-q="1" aria-checked="true"><span data-i18n="fast">Fast</span></button>
+        <button type="button" role="radio" data-q="4" aria-checked="false"><span data-i18n="accurate">Accurate</span></button>
       </div>
       <span class="hint" data-i18n="qualityHint">Fast = instant live text · Accurate = full second-pass search (slightly slower)</span>
     </div>
@@ -117,7 +200,7 @@ footer a { color: var(--accent-text); }
 
   <section class="card actions" id="actioncard">
     <div class="row">
-      <button id="mic" class="primary" disabled><span id="micico" aria-hidden="true">●</span> <span id="miclabel" data-i18n="record">Record</span></button>
+      <button id="mic" disabled><span id="micico" aria-hidden="true">●</span> <span id="miclabel" data-i18n="record">Record</span></button>
       <label class="file disabled" id="filebtn"><span aria-hidden="true">📄</span> <span data-i18n="file">Transcribe a file…</span><input type="file" id="file" accept="audio/*,video/*" disabled></label>
       <button id="save" hidden data-i18n="save">Save audio</button>
     </div>
@@ -125,15 +208,16 @@ footer a { color: var(--accent-text); }
     <div id="status" role="status" aria-live="polite">Loading…</div>
     <div id="lid" hidden></div>
     <video id="player" controls playsinline></video>
-    <div class="outwrap">
-      <div id="out"><span class="empty">Your transcript will appear here. Press Record and speak, or drop an audio or video file.</span></div>
+    <div class="outhead">
+      <span class="outtitle"><span class="ldot d3" aria-hidden="true"></span><span data-i18n="outTitle">Transcript</span></span>
       <div class="outbar">
         <button id="copy" disabled data-i18n="copy">Copy</button>
         <button id="download" disabled data-i18n="download">Download .txt</button>
         <button id="clear" disabled data-i18n="clear">Clear</button>
       </div>
     </div>
-    <div class="drop" data-i18n="dropHint">…or drop an audio / video file anywhere on this page</div>
+    <div id="out"><span class="empty">Your transcript will appear here. Press Record and speak, or drop an audio or video file.</span></div>
+    <div class="drop"><span aria-hidden="true">⇣</span> <span data-i18n="dropHint">…or drop an audio / video file anywhere on this page</span></div>
   </section>
 
   <footer>
@@ -367,6 +451,7 @@ const STR = {
     language: "Language", quality: "Quality",
     auto: "Auto detect", fast: "Fast", accurate: "Accurate",
     qualityHint: "Fast = instant live text · Accurate = full second-pass search (slightly slower)",
+    local: "On-device", outTitle: "Transcript",
     record: "Record", stop: "Stop", file: "Transcribe a file…", save: "Save audio",
     copy: "Copy", copied: "Copied ✓", download: "Download .txt", clear: "Clear",
     dropHint: "…or drop an audio / video file anywhere on this page",
@@ -398,6 +483,7 @@ const STR = {
     language: "மொழி", quality: "தரம்",
     auto: "தானாகக் கண்டறி", fast: "விரைவு", accurate: "துல்லியம்",
     qualityHint: "விரைவு = உடனடி நேரடி எழுத்து · துல்லியம் = முழு இரண்டாம் கட்டத் தேடல் (சற்று மெதிவு)",
+    local: "சாதனத்திலேயே", outTitle: "எழுத்து",
     record: "பதிவு செய்", stop: "நிறுத்து", file: "கோப்பை எழுத்தாக்கு…", save: "ஒலியைச் சேமி",
     copy: "நகலெடு", copied: "நகலெடுக்கப்பட்டது ✓", download: ".txt பதிவிறக்கம்", clear: "அழி",
     dropHint: "…அல்லது ஒலி / காணொளிக் கோப்பை இந்தப் பக்கத்தில் இழுத்து விடவும்",
@@ -533,6 +619,7 @@ function applyUiLang() {
   document.title = t("title");
   document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
   document.querySelectorAll("[data-uilang]").forEach(b => b.classList.toggle("on", b.dataset.uilang === uilang));
+  const qh = document.querySelector(".hint"); if (qh) qh.title = t("qualityHint");
   $("miclabel").textContent = t(recording ? "stop" : "record");
   $("copy").textContent = t("copy");
   if (!paras.some(p => p.length) && !openW.length && !tail.length) show();
